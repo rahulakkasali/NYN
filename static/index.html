@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYN // Know Your News - Quant AI Agent</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Vanilla CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>NYN</h1>
+                    <span>KNOW YOUR NEWS AI</span>
+                </div>
+            </div>
+            
+            <div class="header-clocks">
+                <div class="clock-item">
+                    <span class="clock-label">LOCAL</span>
+                    <span class="clock-val" id="clock-local">00:00:00</span>
+                </div>
+                <div class="clock-item">
+                    <span class="clock-label">EST (NY)</span>
+                    <span class="clock-val" id="clock-est">00:00:00</span>
+                </div>
+                <div class="clock-item">
+                    <span class="clock-label">GMT</span>
+                    <span class="clock-val" id="clock-gmt">00:00:00</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="btn-logs" class="btn btn-secondary">
+                    <i data-lucide="mail-search"></i> Email Logs
+                </button>
+                <button id="btn-settings" class="btn btn-primary">
+                    <i data-lucide="settings"></i> Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- STATS BAR -->
+        <section class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon purple"><i data-lucide="calendar"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-total-events">0</span>
+                    <span class="stat-label">Total Events Loaded</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i data-lucide="alert-triangle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-high-impact">0</span>
+                    <span class="stat-label">High Impact Alerts</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green pulsating-icon" id="agent-status-icon"><i data-lucide="cpu"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value text-green" id="stat-agent-state">ACTIVE</span>
+                    <span class="stat-label">AI Agent State</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i data-lucide="send"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-emails-sent">0</span>
+                    <span class="stat-label">Email Briefs Logged</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT WORKSPACE -->
+        <main class="workspace">
+            <!-- LEFT PANEL: ECONOMIC CALENDAR -->
+            <div class="panel panel-left card">
+                <div class="panel-header">
+                    <div class="panel-title-container">
+                        <i data-lucide="activity"></i>
+                        <h2>Forex Factory Calendar</h2>
+                    </div>
+                    <button id="btn-refresh" class="btn-icon" title="Refresh Calendar">
+                        <i data-lucide="refresh-cw"></i>
+                    </button>
+                </div>
+                
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="calendar-search" placeholder="Search event or currency...">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="High">High</button>
+                        <button class="filter-btn" data-filter="Medium">Medium</button>
+                        <button class="filter-btn" data-filter="Low">Low</button>
+                    </div>
+                </div>
+
+                <div class="calendar-list-wrapper">
+                    <div class="calendar-list-loading" id="calendar-loading">
+                        <div class="spinner"></div>
+                        <p>Fetching economic releases...</p>
+                    </div>
+                    <div class="calendar-list-empty hidden" id="calendar-empty">
+                        <i data-lucide="calendar-x"></i>
+                        <p>No economic events found matching the criteria.</p>
+                    </div>
+                    <table class="calendar-table" id="calendar-table">
+                        <thead>
+                            <tr>
+                                <th>Date/Time</th>
+                                <th>Currency</th>
+                                <th>Impact</th>
+                                <th>Event Name</th>
+                                <th>Actual</th>
+                                <th>Forecast</th>
+                                <th>Previous</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendar-events-tbody">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: AI NEWS BRIEF & NLP ENGINE -->
+            <div class="panel panel-right card">
+                <div class="panel-header">
+                    <div class="panel-title-container">
+                        <i data-lucide="sparkles"></i>
+                        <h2>AI Agent Analysis Console</h2>
+                    </div>
+                    <div class="console-badge" id="console-status-badge">STANDBY</div>
+                </div>
+
+                <div class="console-body" id="console-default-state">
+                    <div class="empty-agent-message">
+                        <i data-lucide="bot" class="agent-welcome-bot"></i>
+                        <h3>NYN AI Agent Standby</h3>
+                        <p>Select any news event from the Forex Factory Calendar on the left to initialize the NLP Sentiment & Volatility Analysis.</p>
+                        <div class="agent-hints">
+                            <div class="hint-item"><i data-lucide="check-circle-2"></i> Calculates real-time surprise deviation scores</div>
+                            <div class="hint-item"><i data-lucide="check-circle-2"></i> Triggers NLP sentiment categorization</div>
+                            <div class="hint-item"><i data-lucide="check-circle-2"></i> Drafts professional economic briefs and trading plays</div>
+                            <div class="hint-item"><i data-lucide="check-circle-2"></i> Auto-dispatches email bulletins directly to your inbox</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="console-body hidden" id="console-analysis-state">
+                    <!-- Event Overview Header -->
+                    <div class="analysis-event-header">
+                        <div class="event-meta-badges">
+                            <span class="badge badge-currency" id="brief-currency">USD</span>
+                            <span class="badge" id="brief-impact-badge">HIGH IMPACT</span>
+                            <span class="event-time-stamp" id="brief-datetime">Fri, Jun 05 6:00pm</span>
+                        </div>
+                        <h3 id="brief-title">Non-Farm Employment Change</h3>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Actual Value</span>
+                            <span class="metric-value font-mono" id="val-actual">272K</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Forecast Consensus</span>
+                            <span class="metric-value font-mono" id="val-forecast">185K</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Previous Release</span>
+                            <span class="metric-value font-mono" id="val-previous">165K</span>
+                        </div>
+                    </div>
+
+                    <!-- NLP Score & Volatility Indicators -->
+                    <div class="nlp-indicators">
+                        <div class="nlp-gauge-container">
+                            <div class="nlp-gauge-header">
+                                <span class="indicator-label">NLP Sentiment Alignment</span>
+                                <span class="indicator-value font-mono" id="nlp-sentiment-txt">Bullish (+0.47)</span>
+                            </div>
+                            <div class="nlp-gauge-track">
+                                <div class="nlp-gauge-fill" id="nlp-sentiment-bar" style="width: 73.5%;"></div>
+                                <div class="nlp-gauge-center"></div>
+                            </div>
+                            <div class="nlp-gauge-labels">
+                                <span>Bearish</span>
+                                <span>Neutral</span>
+                                <span>Bullish</span>
+                            </div>
+                        </div>
+
+                        <div class="volatility-card">
+                            <div class="volatility-header">
+                                <span class="indicator-label">Volatility Risk Index</span>
+                                <span class="volatility-rating-txt" id="volatility-rating">HIGH RISK</span>
+                            </div>
+                            <div class="volatility-indicators-bars" id="volatility-bars">
+                                <span class="volbar active"></span>
+                                <span class="volbar active"></span>
+                                <span class="volbar active"></span>
+                                <span class="volbar"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assets List -->
+                    <div class="assets-impact-section">
+                        <span class="section-sublabel">Primary Impacted Assets</span>
+                        <div class="assets-badges-list" id="brief-assets-list">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Tabs for Markdown / Rendered Brief -->
+                    <div class="brief-tabs-container">
+                        <div class="tabs-header">
+                            <button class="tab-btn active" data-tab="tab-rendered">Brief Preview</button>
+                            <button class="tab-btn" data-tab="tab-raw">Raw Markdown</button>
+                            <button class="tab-btn" data-tab="tab-email">Email Configuration</button>
+                        </div>
+                        
+                        <div class="tabs-content">
+                            <!-- Rendered Brief View -->
+                            <div class="tab-pane active" id="tab-rendered">
+                                <div class="brief-rendered-content markdown-body" id="brief-rendered-body">
+                                    <!-- Markdown rendered dynamically -->
+                                </div>
+                            </div>
+                            
+                            <!-- Raw Markdown View -->
+                            <div class="tab-pane" id="tab-raw">
+                                <textarea id="brief-raw-md" class="raw-md-textarea" readonly></textarea>
+                            </div>
+                            
+                            <!-- Email Quick Setup View -->
+                            <div class="tab-pane" id="tab-email">
+                                <div class="email-quick-pane">
+                                    <div class="form-group">
+                                        <label for="email-quick-to">Recipient Email Address</label>
+                                        <input type="email" id="email-quick-to" placeholder="trader@example.com">
+                                        <span class="field-hint">Defaults to the email set in Settings.</span>
+                                    </div>
+                                    <div class="email-options">
+                                        <div class="checkbox-group">
+                                            <input type="checkbox" id="email-incl-logs" checked>
+                                            <label for="email-incl-logs">Include technical trading playbook</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Console Action Footer -->
+                    <div class="console-footer">
+                        <button id="btn-reanalyze" class="btn btn-secondary">
+                            <i data-lucide="refresh-cw"></i> Re-Analyze
+                        </button>
+                        <button id="btn-send-brief" class="btn btn-success glow-green-btn">
+                            <i data-lucide="mail"></i> Email Brief to Trader
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- SETTINGS PANEL (SIDE DRAWER) -->
+        <div class="drawer-overlay" id="settings-overlay">
+            <div class="drawer" id="settings-drawer">
+                <div class="drawer-header">
+                    <div class="drawer-title">
+                        <i data-lucide="sliders"></i>
+                        <h2>NYN Configuration</h2>
+                    </div>
+                    <button class="btn-close-drawer" id="btn-close-settings">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                
+                <div class="drawer-body">
+                    <form id="settings-form">
+                        <!-- SECTION: LLM SETTINGS -->
+                        <div class="form-section">
+                            <h3><i data-lucide="brain"></i> Agent LLM Engine</h3>
+                            <div class="form-group">
+                                <label for="setting-gemini-key">Google Gemini API Key</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="setting-gemini-key" placeholder="Enter Gemini API Key (Optional)">
+                                    <button type="button" class="btn-toggle-password" id="toggle-gemini-visibility">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                                <span class="field-hint">Provides advanced AI briefs. If empty, NYN uses the local NLP expert engine.</span>
+                            </div>
+                        </div>
+
+                        <!-- SECTION: EMAIL SETTINGS -->
+                        <div class="form-section">
+                            <h3><i data-lucide="mail"></i> SMTP Mail Server (Trader Alert)</h3>
+                            <div class="form-group">
+                                <label for="setting-smtp-server">SMTP Host</label>
+                                <input type="text" id="setting-smtp-server" value="smtp.gmail.com" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="setting-smtp-port">Port</label>
+                                    <input type="number" id="setting-smtp-port" value="587" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-receiver-email">Trader Target Email</label>
+                                    <input type="email" id="setting-receiver-email" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-smtp-username">SMTP Username / Email</label>
+                                <input type="text" id="setting-smtp-username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-smtp-password">SMTP Password / App Key</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="setting-smtp-password" placeholder="Enter SMTP password" required>
+                                    <button type="button" class="btn-toggle-password" id="toggle-smtp-visibility">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                                <span class="field-hint">Use 'mock' to run in test simulator mode (outputs to local file instead of sending).</span>
+                            </div>
+                        </div>
+
+                        <!-- SECTION: AUTOMATION -->
+                        <div class="form-section">
+                            <h3><i data-lucide="bot-off"></i> Agentic Automation</h3>
+                            <div class="form-group row-group">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="setting-auto-mail">
+                                    <div class="checkbox-label">
+                                        <label for="setting-auto-mail">Auto-Email High Impact Releases</label>
+                                        <span class="field-hint">Agent will automatically execute analysis and send brief when red-impact news is fetched.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="drawer-footer">
+                    <button class="btn btn-secondary" id="btn-reset-settings">Reset Defaults</button>
+                    <button class="btn btn-primary" id="btn-save-settings">Save Configurations</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMAIL LOGS PANEL (SIDE DRAWER) -->
+        <div class="drawer-overlay" id="logs-overlay">
+            <div class="drawer drawer-wide" id="logs-drawer">
+                <div class="drawer-header">
+                    <div class="drawer-title">
+                        <i data-lucide="scroll-text"></i>
+                        <h2>Email Dispatch Logs</h2>
+                    </div>
+                    <button class="btn-close-drawer" id="btn-close-logs">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                
+                <div class="drawer-body">
+                    <div class="logs-actions">
+                        <span class="logs-file-path">File path: <code>/Users/apple/Desktop/NYN/email_logs.txt</code></span>
+                        <button id="btn-clear-logs" class="btn btn-danger btn-sm">
+                            <i data-lucide="trash-2"></i> Clear Logs
+                        </button>
+                    </div>
+                    
+                    <div class="logs-viewer-container">
+                        <pre id="logs-content" class="logs-content-pre">Loading email logs...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTIFICATION TOAST -->
+        <div class="toast-container" id="toast-container">
+            <!-- Dynamic toasts go here -->
+        </div>
+    </div>
+
+    <!-- UI Interaction Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

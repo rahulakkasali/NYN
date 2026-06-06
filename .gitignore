@@ -1,0 +1,14 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# User configurations containing keys/SMTP credentials
+settings.json
+
+# Local log files
+email_logs.txt
+
+# OS-specific files
+.DS_Store
+Thumbs.db
